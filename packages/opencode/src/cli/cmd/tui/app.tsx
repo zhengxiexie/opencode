@@ -20,6 +20,7 @@ import { DialogHelp } from "./ui/dialog-help"
 import { CommandProvider, useCommandDialog } from "@tui/component/dialog-command"
 import { DialogAgent } from "@tui/component/dialog-agent"
 import { DialogSessionList } from "@tui/component/dialog-session-list"
+import { DialogSessionListAll } from "@tui/component/dialog-session-list-all"
 import { KeybindProvider } from "@tui/context/keybind"
 import { ThemeProvider, useTheme } from "@tui/context/theme"
 import { Home } from "@tui/routes/home"
@@ -372,6 +373,17 @@ function App() {
       },
       onSelect: () => {
         dialog.replace(() => <DialogSessionList />)
+      },
+    },
+    {
+      title: "All sessions",
+      value: "session.list_all",
+      category: "Session",
+      slash: {
+        name: "sessions-all",
+      },
+      onSelect: () => {
+        dialog.replace(() => <DialogSessionListAll />)
       },
     },
     {

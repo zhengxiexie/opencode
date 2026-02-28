@@ -2747,6 +2747,36 @@ export type SessionCreateResponses = {
 
 export type SessionCreateResponse = SessionCreateResponses[keyof SessionCreateResponses]
 
+export type SessionListGlobalData = {
+  body?: never
+  path?: never
+  query?: {
+    directory?: string
+    /**
+     * Only return root sessions
+     */
+    roots?: boolean
+    /**
+     * Filter sessions by title
+     */
+    search?: string
+    /**
+     * Maximum number of sessions to return
+     */
+    limit?: number
+  }
+  url: "/session/global"
+}
+
+export type SessionListGlobalResponses = {
+  /**
+   * List of global sessions
+   */
+  200: Array<GlobalSession>
+}
+
+export type SessionListGlobalResponse = SessionListGlobalResponses[keyof SessionListGlobalResponses]
+
 export type SessionStatusData = {
   body?: never
   path?: never

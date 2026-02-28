@@ -69,6 +69,44 @@ export const SessionRoutes = lazy(() =>
       },
     )
     .get(
+      "/global",
+      describeRoute({
+        summary: "List all sessions across projects",
+        description: "Get a list of all OpenCode sessions across all projects, sorted by most recently updated.",
+        operationId: "session.listGlobal",
+        responses: {
+          200: {
+            description: "List of global sessions",
+            content: {
+              "application/json": {
+                schema: resolver(Session.GlobalInfo.array()),
+              },
+            },
+          },
+        },
+      }),
+      validator(
+        "query",
+        z.object({
+          roots: z.coerce.boolean().optional().meta({ description: "Only return root sessions" }),
+          search: z.string().optional().meta({ description: "Filter sessions by title" }),
+          limit: z.coerce.number().optional().meta({ description: "Maximum number of sessions to return" }),
+        }),
+      ),
+      async (c) => {
+        const query = c.req.valid("query")
+        const sessions: Session.GlobalInfo[] = []
+        for (const session of Session.listGlobal({
+          roots: query.roots,
+          search: query.search,
+          limit: query.limit,
+        })) {
+          sessions.push(session)
+        }
+        return c.json(sessions)
+      },
+    )
+    .get(
       "/status",
       describeRoute({
         summary: "Get session status",

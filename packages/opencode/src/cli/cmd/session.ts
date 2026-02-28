@@ -84,20 +84,30 @@ export const SessionListCommand = cmd({
         choices: ["table", "json"],
         default: "table",
       })
+      .option("all", {
+        alias: "a",
+        describe: "list sessions across all projects",
+        type: "boolean",
+        default: false,
+      })
   },
   handler: async (args) => {
     await bootstrap(process.cwd(), async () => {
-      const sessions = [...Session.list({ roots: true, limit: args.maxCount })]
+      const sessions = args.all
+        ? [...Session.listGlobal({ roots: true, limit: args.maxCount })]
+        : [...Session.list({ roots: true, limit: args.maxCount })]
 
       if (sessions.length === 0) {
         return
       }
 
       let output: string
-      if (args.format === "json") {
-        output = formatSessionJSON(sessions)
+      if (args.all) {
+        output = args.format === "json"
+          ? formatGlobalSessionJSON(sessions as Session.GlobalInfo[])
+          : formatGlobalSessionTable(sessions as Session.GlobalInfo[])
       } else {
-        output = formatSessionTable(sessions)
+        output = args.format === "json" ? formatSessionJSON(sessions) : formatSessionTable(sessions)
       }
 
       const shouldPaginate = process.stdout.isTTY && !args.maxCount && args.format === "table"
@@ -143,6 +153,28 @@ function formatSessionTable(sessions: Session.Info[]): string {
   return lines.join(EOL)
 }
 
+function formatGlobalSessionTable(sessions: Session.GlobalInfo[]): string {
+  const lines: string[] = []
+  const project = (s: Session.GlobalInfo) =>
+    s.project?.name ?? (s.project ? path.basename(s.project.worktree) : "unknown")
+
+  const maxIdWidth = Math.max(20, ...sessions.map((s) => s.id.length))
+  const maxProjectWidth = Math.min(20, Math.max(10, ...sessions.map((s) => project(s).length)))
+  const maxTitleWidth = Math.max(25, ...sessions.map((s) => s.title.length))
+
+  const header = `Session ID${" ".repeat(maxIdWidth - 10)}  Project${" ".repeat(maxProjectWidth - 7)}  Title${" ".repeat(maxTitleWidth - 5)}  Updated`
+  lines.push(header)
+  lines.push("─".repeat(header.length))
+  for (const session of sessions) {
+    const name = Locale.truncate(project(session), maxProjectWidth)
+    const title = Locale.truncate(session.title, maxTitleWidth)
+    const time = Locale.todayTimeOrDateTime(session.time.updated)
+    lines.push(`${session.id.padEnd(maxIdWidth)}  ${name.padEnd(maxProjectWidth)}  ${title.padEnd(maxTitleWidth)}  ${time}`)
+  }
+
+  return lines.join(EOL)
+}
+
 function formatSessionJSON(sessions: Session.Info[]): string {
   const jsonData = sessions.map((session) => ({
     id: session.id,
@@ -153,4 +185,16 @@ function formatSessionJSON(sessions: Session.Info[]): string {
     directory: session.directory,
   }))
   return JSON.stringify(jsonData, null, 2)
+}
+
+function formatGlobalSessionJSON(sessions: Session.GlobalInfo[]): string {
+  const data = sessions.map((session) => ({
+    id: session.id,
+    title: session.title,
+    updated: session.time.updated,
+    created: session.time.created,
+    project: session.project ? { name: session.project.name, worktree: session.project.worktree } : null,
+    directory: session.directory,
+  }))
+  return JSON.stringify(data, null, 2)
 }

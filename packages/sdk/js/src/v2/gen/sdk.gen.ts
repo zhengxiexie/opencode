@@ -121,6 +121,7 @@ import type {
   SessionGetResponses,
   SessionInitErrors,
   SessionInitResponses,
+  SessionListGlobalResponses,
   SessionListResponses,
   SessionMessageErrors,
   SessionMessageResponses,
@@ -1160,6 +1161,40 @@ export class Session2 extends HeyApiClient {
         ...options?.headers,
         ...params.headers,
       },
+    })
+  }
+
+  /**
+   * List all sessions across projects
+   *
+   * Get a list of all OpenCode sessions across all projects, sorted by most recently updated.
+   */
+  public listGlobal<ThrowOnError extends boolean = false>(
+    parameters?: {
+      directory?: string
+      roots?: boolean
+      search?: string
+      limit?: number
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "query", key: "roots" },
+            { in: "query", key: "search" },
+            { in: "query", key: "limit" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<SessionListGlobalResponses, unknown, ThrowOnError>({
+      url: "/session/global",
+      ...options,
+      ...params,
     })
   }
 
