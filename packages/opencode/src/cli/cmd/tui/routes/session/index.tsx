@@ -158,6 +158,7 @@ export function Session() {
   const [diffWrapMode] = kv.signal<"word" | "none">("diff_wrap_mode", "word")
   const [animationsEnabled, setAnimationsEnabled] = kv.signal("animations_enabled", true)
   const [showGenericToolOutput, setShowGenericToolOutput] = kv.signal("generic_tool_output_visibility", false)
+  const footerVisible = createMemo(() => kv.get("footer_visible", true))
 
   const wide = createMemo(() => dimensions().width > 120)
   const sidebarVisible = createMemo(() => {
@@ -1170,6 +1171,9 @@ export function Session() {
                 sessionID={route.sessionID}
               />
             </box>
+          </Show>
+          <Show when={footerVisible()}>
+            <Footer />
           </Show>
           <Toast />
         </box>
